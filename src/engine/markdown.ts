@@ -21,13 +21,13 @@ export function inline(src: string): string {
   const codes: string[] = [];
   let s = src.replace(/`([^`]+)`/g, (_, c) => {
     codes.push(c);
-    return `\u0000${codes.length - 1}\u0000`;
+    return `\uE000${codes.length - 1}\uE000`;
   });
   s = esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+  return s.replace(/\uE000(\d+)\uE000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
 }
 
 export function parseMarkdown(src: string): MdBlock[] {

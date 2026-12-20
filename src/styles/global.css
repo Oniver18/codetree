@@ -448,3 +448,108 @@ details.sol[open] summary { margin-bottom: 8px; }
   .crumb-text { display: none; }
   .ch-top .trophy-btn { display: none; }
 }
+
+/* ---------- My code (side tab + drawer) ---------- */
+@media (min-width: 641px) { .shell { padding-right: 46px; } }
+.side-tab {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 20;
+  writing-mode: vertical-rl; display: flex; align-items: center; gap: 8px;
+  padding: 16px 8px; border-radius: 12px 0 0 12px; border: 1px solid var(--line-2); border-right: 0;
+  background: #222; color: var(--text); font: 600 13px var(--font); letter-spacing: 0.01em; cursor: pointer;
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35); transition: background 0.15s, padding 0.15s;
+}
+.side-tab svg { color: var(--orange); transform: rotate(90deg); }
+.side-tab:hover { background: #2c2c2c; padding-right: 11px; }
+@media (max-width: 640px) { .side-tab { top: auto; bottom: 96px; transform: none; padding: 12px 6px; font-size: 12px; } }
+
+.pg-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: min(1200px, calc(100vw - 32px));
+  background: var(--card); border-left: 1px solid var(--line); box-shadow: -30px 0 80px rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column;
+}
+@media (max-width: 760px) { .pg-drawer { width: 100vw; } }
+.pg-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #2c2c2c; flex: none; }
+.pg-head h2 { margin: 0; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+.pg-saved { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-files-btn { display: none; }
+.pg-body { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; position: relative; }
+.pg-tree { border-right: 1px solid #2c2c2c; display: flex; flex-direction: column; min-height: 0; background: #1a1a1a; }
+.pg-tree-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px 14px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.pg-tree-list { flex: 1; overflow: auto; padding: 2px 6px 6px; display: flex; flex-direction: column; min-height: 0; border-radius: 10px; }
+.pg-tree-list.drop { outline: 2px dashed var(--blue-ring); outline-offset: -4px; }
+.pg-tree-fill { flex: 1; min-height: 40px; }
+.pg-tip { font-size: 12px; color: var(--faint); margin: 0; padding: 8px 14px 12px; line-height: 1.45; }
+.pg-empty { font-size: 13px; padding: 8px; }
+.pg-row {
+  display: flex; align-items: center; gap: 6px; height: 30px; padding-right: 2px; border-radius: 8px; cursor: pointer;
+  font-size: 13.5px; color: #d6d6d6; user-select: none; outline: none;
+}
+.pg-row:hover { background: rgba(255, 255, 255, 0.05); }
+.pg-row:focus-visible { box-shadow: inset 0 0 0 2px var(--blue-ring); }
+.pg-row.sel { background: rgba(58, 96, 224, 0.3); color: #fff; }
+.pg-row.drop { background: rgba(58, 96, 224, 0.2); box-shadow: inset 0 0 0 2px var(--blue-ring); }
+.pg-chev { width: 14px; display: grid; place-items: center; color: var(--faint); flex: none; }
+.pg-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-row input { flex: 1; min-width: 0; font: inherit; background: #111; border: 1px solid var(--blue-ring); color: #fff; border-radius: 6px; padding: 2px 6px; height: 24px; outline: none; }
+.pg-row input[aria-invalid="true"] { border-color: var(--red); }
+.pg-row-error { font-size: 12px; color: var(--red); padding: 2px 8px 4px; }
+.pg-more { margin-left: auto; width: 26px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; opacity: 0; flex: none; }
+.pg-row:hover .pg-more, .pg-row.sel .pg-more, .pg-more:focus-visible { opacity: 1; }
+.pg-more:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+@media (hover: none) { .pg-more { opacity: 1; } }
+.pg-menu {
+  position: fixed; z-index: 60; min-width: 220px; max-width: 320px; max-height: 340px; overflow: auto;
+  background: #262626; border: 1px solid #3d3d3d; border-radius: 12px; padding: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.pg-menu button {
+  display: flex; width: 100%; gap: 9px; align-items: center; padding: 7px 10px; border: 0; background: none; border-radius: 8px;
+  font-size: 13.5px; color: var(--text); cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pg-menu button:hover, .pg-menu button:focus-visible { background: rgba(255, 255, 255, 0.08); }
+.pg-menu button.danger { color: var(--red); }
+.pg-menu .sep { height: 1px; background: #3a3a3a; margin: 5px 4px; }
+.pg-menu .label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--faint); padding: 5px 10px 3px; }
+.pg-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pg-bar { display: flex; align-items: center; gap: 8px 14px; padding: 8px 12px; border-bottom: 1px solid #2c2c2c; flex-wrap: wrap; flex: none; }
+.pg-crumbs { display: flex; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.pg-crumbs span { display: inline-flex; align-items: center; gap: 2px; }
+.pg-crumbs svg { margin: 0 2px; color: var(--faint); }
+.pg-crumbs .last { color: var(--text); font-weight: 600; }
+.pg-runs { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--faint); flex-wrap: wrap; margin-left: auto; }
+.pg-chip { font: 12px var(--mono); padding: 1px 7px; border-radius: 6px; background: #262626; border: 1px solid #353535; color: #ccc; }
+.pg-warn { color: var(--amber); }
+.pg-split { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 0; }
+.pg-editor { min-height: 0; border-right: 1px solid #2c2c2c; position: relative; }
+.pg-out { display: flex; flex-direction: column; min-height: 0; padding: 12px; gap: 12px; }
+.pg-preview { flex: 1.6; min-height: 160px; }
+.pg-console { flex: 1; min-height: 110px; display: flex; flex-direction: column; }
+.pg-console.grow { flex: 1; }
+.pg-console .console-body { flex: 1; max-height: none; }
+.pg-note-edit { flex: 1; min-height: 0; position: relative; }
+.pg-note-read { flex: 1; overflow: auto; padding: 22px 28px; max-width: 820px; }
+.pg-folder { padding: 20px; overflow: auto; border-right: 1px solid #2c2c2c; }
+.pg-folder h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.pg-folder-only { flex: 1; overflow: auto; }
+.pg-folder-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.pg-folder-list li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; background: var(--card-2); font-size: 14px; cursor: pointer; }
+.pg-folder-list li:hover { background: var(--card-3); }
+.pg-blank { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); text-align: center; padding: 20px; }
+.pg-blank p { margin: 0; }
+.pg-toast {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); z-index: 5;
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 16px; border-radius: 14px;
+  background: #2b2b2b; border: 1px solid var(--line-2); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); font-size: 14px;
+}
+.pg-toast textarea { width: 100%; height: 120px; margin-top: 8px; background: #151515; color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; font: 12px/1.4 var(--mono); padding: 8px; }
+@media (max-width: 1000px) {
+  .pg-split { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 1fr) minmax(300px, 1fr); overflow: auto; }
+  .pg-editor, .pg-folder { border-right: 0; border-bottom: 1px solid #2c2c2c; }
+}
+@media (max-width: 760px) {
+  .pg-files-btn { display: grid; }
+  .pg-saved { display: none; }
+  .pg-body { grid-template-columns: 1fr; }
+  .pg-tree { position: absolute; inset: 0; z-index: 4; display: none; border-right: 0; }
+  .pg-tree.open { display: flex; }
+  .pg-runs { margin-left: 0; }
+}

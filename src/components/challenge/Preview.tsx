@@ -12,6 +12,8 @@ interface Props {
   width?: number;
   height: number;
   hidden?: boolean;
+  /** Fill the parent's height instead of using `height`. */
+  fill?: boolean;
   title: string;
   onLog?: (l: LogLine) => void;
   onError?: (e: RuntimeError) => void;
@@ -19,7 +21,7 @@ interface Props {
 }
 
 /** Live preview: rebuilds a sandboxed iframe shortly after the code changes. */
-export function Preview({ challenge, code, raw, width, height, hidden, title, onLog, onError, onReload }: Props) {
+export function Preview({ challenge, code, raw, width, height, hidden, fill, title, onLog, onError, onReload }: Props) {
   const [doc, setDoc] = useState('');
   const token = useRef('');
   const frame = useRef<HTMLIFrameElement>(null);
@@ -64,23 +66,24 @@ export function Preview({ challenge, code, raw, width, height, hidden, title, on
 
   const scale = width && avail && avail < width ? avail / width : 1;
 
-  if (hidden)
-    return <iframe ref={frame} title={title} sandbox="allow-scripts allow-forms" srcDoc={doc} style={{ display: 'none' }} />;
+  // The frame is created only once its document exists: a frame given its first
+  // document while off screen (e.g. in a drawer sliding in) can skip it.
+  if (hidden) return doc ? <iframe ref={frame} title={title} sandbox="allow-scripts allow-forms" srcDoc={doc} style={{ display: 'none' }} /> : null;
 
   return (
-    <div ref={box} className={`preview-frame${width && scale === 1 ? ' narrow' : ''}`} style={{ height: height * scale + 2 }}>
-      <iframe
+    <div ref={box} className={`preview-frame${width && scale === 1 ? ' narrow' : ''}`} style={{ height: fill ? '100%' : height * scale + 2 }}>
+      {doc && <iframe
         ref={frame}
         title={title}
         sandbox="allow-scripts allow-forms"
         srcDoc={doc}
         style={{
           width: width ?? '100%',
-          height,
+          height: fill ? '100%' : height,
           transform: scale !== 1 ? `scale(${scale})` : undefined,
           transformOrigin: '0 0',
         }}
-      />
+      />}
     </div>
   );
 }

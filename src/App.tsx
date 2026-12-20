@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ChevronRight, Info, Settings, Trophy } from 'lucide-react';
+import { ArrowLeft, ChevronRight, FolderCode, Info, Settings, Trophy } from 'lucide-react';
 import type { Region } from './types';
 import { regionById, regions, skillById, totalBadges } from './content';
 import { completeChallenge, completeTestOut, earnedBadges, regionStatus, skillUnlocked, regionUnlocked } from './state/logic';
@@ -15,6 +15,7 @@ import { Modal } from './components/ui/Modal';
 
 // Lessons and challenges pull in the code editor, so they load on demand.
 const LessonScreen = lazy(() => import('./components/challenge/LessonScreen').then((m) => ({ default: m.LessonScreen })));
+const Playground = lazy(() => import('./components/playground/Playground'));
 const ChallengeScreen = lazy(() => import('./components/challenge/ChallengeScreen').then((m) => ({ default: m.ChallengeScreen })));
 
 type View =
@@ -70,6 +71,14 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soon, setSoon] = useState<Region | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [pgOpen, setPgOpen] = useState(false);
+
+  // Challenges ask to open "My code" after copying a solution into it.
+  useEffect(() => {
+    const open = () => setPgOpen(true);
+    window.addEventListener('codetree:open-playground', open);
+    return () => window.removeEventListener('codetree:open-playground', open);
+  }, []);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
@@ -262,6 +271,18 @@ export function App() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      <button className="side-tab" onClick={() => setPgOpen(true)} aria-label="Open My code" title="Your own files to practice in">
+        <FolderCode size={16} />
+        <span>My code</span>
+      </button>
+      <AnimatePresence>
+        {pgOpen && (
+          <Suspense fallback={null}>
+            <Playground onClose={() => setPgOpen(false)} />
+          </Suspense>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>{caseOpen && <BadgeCase progress={progress} onClose={() => setCaseOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}</AnimatePresence>

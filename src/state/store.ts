@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Code } from '../types';
+import { normalizePlayground, pgStore } from './playground';
 
 export interface Progress {
   version: 1;
@@ -122,7 +123,7 @@ export function useProgress(): Progress {
 }
 
 export function exportProgress(): string {
-  return JSON.stringify({ app: 'codetree', exportedAt: new Date().toISOString(), progress: state }, null, 2);
+  return JSON.stringify({ app: 'codetree', exportedAt: new Date().toISOString(), progress: state, playground: pgStore.get() }, null, 2);
 }
 
 export function importProgress(text: string): { ok: true } | { ok: false; error: string } {
@@ -136,6 +137,9 @@ export function importProgress(text: string): { ok: true } | { ok: false; error:
   if (!isObj(raw) || (!('challenges' in raw) && !('badges' in raw)))
     return { ok: false, error: 'This file does not look like a Codetree progress export.' };
   store.replace(normalize(raw));
+  // Exports from before "My code" existed have no playground: keep the current files then.
+  const pg = isObj(data) ? normalizePlayground(data.playground) : null;
+  if (pg) pgStore.replace(pg);
   return { ok: true };
 }
 

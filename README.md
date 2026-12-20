@@ -11,8 +11,9 @@ Learn web development by climbing a skill tree. Every node is a skill with a sho
 - **Real code, real checks.** A Monaco editor (the editor inside VS Code) with live preview. Solutions are checked by running tests against what your code *does*, so any correct approach passes (flexbox or grid, a loop or `reduce`, and so on).
 - **Feedback that teaches.** The results first show what already passes, then name the single most important fix. Syntax and runtime errors are explained in plain language, with the line highlighted. Hints are revealed one at a time; after two tries you can see an answer, which you're encouraged to retype rather than paste.
 - **No pressure.** Unlimited attempts, no lives, no timers, no penalties.
+- **My code.** A side tab, available on every screen, with your own files and folders to practice in: HTML, CSS, JS and notes. Files in the same folder run together as one project in a live preview with a console. Organize them with drag and drop, rename, duplicate and move. In any challenge, **Copy to My code** saves your solution there. A whole folder can be copied or downloaded as one HTML file you can host anywhere.
 - **Test out.** If you already know a region, pass its exam to earn its beginner badges at once.
-- **Your progress stays yours.** It saves automatically in your browser. Export it to a file (or the clipboard) and import it on another device.
+- **Your progress stays yours.** Progress and My code files save automatically in your browser. Export them to a file (or the clipboard) and import them on another device.
 
 ## Run it locally
 
@@ -52,11 +53,12 @@ src/
     jsTools.ts        ← syntax checks, loop instrumentation, error explanations
     htmlCheck.ts      ← warns about unclosed or mismatched tags
     monaco.ts         ← editor setup (bundled locally, no CDN)
-  state/              ← progress store (localStorage), unlock and badge logic
+  state/              ← progress store, My code files (both in localStorage), unlock and badge logic
   components/
     map/              ← pan/zoom canvas, nodes, edges, world and region views
     challenge/        ← lesson, challenge screen, live preview
     badges/           ← badge art, collection, celebration
+    playground/       ← the My code drawer
   verify.ts           ← content self-test (open /verify.html in dev)
 ```
 

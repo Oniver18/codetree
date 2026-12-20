@@ -2,15 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, Award, BookOpen, Check, CircleCheck, FileCode, Lightbulb, ListChecks, Lock, Monitor, Play,
+  ArrowLeft, ArrowRight, Award, BookOpen, Check, CircleCheck, FileCode, FolderPlus, Lightbulb, ListChecks, Lock, Monitor, Play,
   RotateCcw, Smartphone, Terminal, Trophy, X, Loader2,
 } from 'lucide-react';
 import type { Challenge, Code, FileKind } from '../../types';
-import { KINDS, runChallenge, solutionCode, type LogLine, type RunReport, type RuntimeError } from '../../engine/sandbox';
+import { KINDS, effectiveCode, runChallenge, solutionCode, type LogLine, type RunReport, type RuntimeError } from '../../engine/sandbox';
 import { checkSyntax } from '../../engine/jsTools';
 import { checkHtml } from '../../engine/htmlCheck';
 import { monaco } from '../../engine/monaco';
 import { store, type Progress } from '../../state/store';
+import { addFromChallenge } from '../../state/playground';
 import { Markdown, CodeBlock } from '../ui/Markdown';
 import { Preview } from './Preview';
 
@@ -376,6 +377,16 @@ export function ChallengeScreen(props: Props) {
               <span className="kbd">⌘/Ctrl + Enter</span>
               <span className="muted">Unlimited attempts. Your preview updates as you type.</span>
               <div className="spacer" />
+              <button
+                className="btn btn-ghost btn-sm"
+                title="Save a copy of this code in My code, to keep practicing or build on it"
+                onClick={() => {
+                  addFromChallenge(ch.title, effectiveCode(ch, code));
+                  window.dispatchEvent(new CustomEvent('codetree:open-playground'));
+                }}
+              >
+                <FolderPlus size={14} /> Copy to My code
+              </button>
               {!confirmReset ? (
                 <button className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(true)}>
                   <RotateCcw size={14} /> Reset

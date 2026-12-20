@@ -43,7 +43,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Modal onClose={onClose} label="Progress settings">
       <h2>Your progress</h2>
       <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-        Progress saves automatically in this browser. Export it to back it up or move to another device.
+        Progress and your files in My code save automatically in this browser. Export them to back them up or move to another device.
       </p>
 
       <h3>Export</h3>
