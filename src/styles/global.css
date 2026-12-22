@@ -553,3 +553,19 @@ details.sol[open] summary { margin-bottom: 8px; }
   .pg-tree.open { display: flex; }
   .pg-runs { margin-left: 0; }
 }
+
+/* ---------- account chip ---------- */
+.acct {
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--card-2); color: var(--muted); font: 500 13px var(--font);
+  cursor: pointer; white-space: nowrap; flex: none;
+}
+.acct:hover { color: var(--text); background: var(--card-3); }
+.acct-saved svg, .acct-saving svg { color: var(--green-text); }
+.acct-error { color: var(--amber); border-color: rgba(245, 177, 76, 0.35); }
+.acct-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.acct.compact { height: 28px; font-size: 12px; background: transparent; }
+.acct-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.acct-box p { margin: 10px 0 0; font-size: 14px; }
+@media (max-width: 900px) { .frame-head .acct-label { display: none; } .frame-head .acct { padding: 0 9px; } }
+@media (max-width: 760px) { .pg-head .acct { display: none; } }

@@ -16,12 +16,16 @@ export interface PgNode {
   content: string;
   updated: number;
   collapsed?: boolean;
+  /** Starter file nobody has touched yet (not copied to a new device's account). */
+  seed?: boolean;
 }
 
 export interface Playground {
   version: 1;
   nodes: Record<string, PgNode>;
   selected: string | null;
+  /** id → when it was deleted, so a deletion reaches your other devices. */
+  deleted: Record<string, number>;
 }
 
 const KEY = 'codetree.playground.v1';
@@ -35,7 +39,7 @@ function seed(): Playground {
   const nodes: Record<string, PgNode> = {};
   const add = (type: PgNode['type'], name: string, parent: string | null, content = '') => {
     const id = newId();
-    nodes[id] = { id, type, name, parent, content, updated: now };
+    nodes[id] = { id, type, name, parent, content, updated: now, seed: true };
     return id;
   };
   add(
@@ -60,7 +64,7 @@ function seed(): Playground {
   add('file', 'index.html', f, '<h1>Hello!</h1>\n<p>This is my practice page.</p>\n<button id="btn">Click me</button>\n');
   add('file', 'styles.css', f, 'body {\n  font-family: system-ui, sans-serif;\n}\n\nh1 {\n  color: #d97a3a;\n}\n');
   const js = add('file', 'script.js', f, 'const btn = document.querySelector("#btn");\n\nbtn.addEventListener("click", () => {\n  console.log("Clicked!");\n});\n');
-  return { version: 1, nodes, selected: js };
+  return { version: 1, nodes, selected: js, deleted: {} };
 }
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -78,6 +82,7 @@ export function normalizePlayground(raw: unknown): Playground | null {
       content: typeof n.content === 'string' ? n.content : '',
       updated: typeof n.updated === 'number' ? n.updated : Date.now(),
       collapsed: !!n.collapsed,
+      ...(n.seed ? { seed: true } : {}),
     };
   }
   // Re-home anything whose folder is gone, or that isn't inside a folder.
@@ -95,7 +100,9 @@ export function normalizePlayground(raw: unknown): Playground | null {
     }
   }
   const selected = typeof raw.selected === 'string' && nodes[raw.selected] ? raw.selected : null;
-  return { version: 1, nodes, selected };
+  const deleted: Record<string, number> = {};
+  if (isObj(raw.deleted)) for (const [k, v] of Object.entries(raw.deleted)) if (typeof v === 'number' && !nodes[k]) deleted[k] = v;
+  return { version: 1, nodes, selected, deleted };
 }
 
 function load(): Playground {
@@ -234,7 +241,12 @@ export function createNode(type: PgNode['type'], name: string, parent: string | 
 }
 
 export function updateNode(id: string, patch: Partial<PgNode>) {
-  pgStore.set((pg) => (pg.nodes[id] ? { ...pg, nodes: { ...pg.nodes, [id]: { ...pg.nodes[id], ...patch, updated: Date.now() } } } : pg));
+  pgStore.set((pg) => {
+    const n = pg.nodes[id];
+    if (!n) return pg;
+    const { seed: _seed, ...rest } = { ...n, ...patch };
+    return { ...pg, nodes: { ...pg.nodes, [id]: { ...rest, updated: Date.now() } } };
+  });
 }
 
 export function moveNode(id: string, parent: string | null): boolean {
@@ -258,7 +270,9 @@ export function deleteNode(id: string) {
         }
     }
     const nodes = Object.fromEntries(Object.entries(pg.nodes).filter(([k]) => !doomed.has(k)));
-    return { ...pg, nodes, selected: pg.selected && doomed.has(pg.selected) ? null : pg.selected };
+    const deleted = { ...pg.deleted };
+    for (const k of doomed) deleted[k] = Date.now();
+    return { ...pg, nodes, deleted, selected: pg.selected && doomed.has(pg.selected) ? null : pg.selected };
   });
 }
 
@@ -269,7 +283,8 @@ export function duplicateNode(id: string): string | null {
   const nodes = { ...pg.nodes };
   const copy = (n: PgNode, parent: string | null, name: string): string => {
     const nid = newId();
-    nodes[nid] = { ...n, id: nid, parent, name, updated: Date.now() };
+    const { seed: _s, ...plain } = n;
+    nodes[nid] = { ...plain, id: nid, parent, name, updated: Date.now() };
     for (const c of Object.values(pg.nodes).filter((x) => x.parent === n.id)) copy(c, nid, c.name);
     return nid;
   };

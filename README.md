@@ -13,7 +13,7 @@ Learn web development by climbing a skill tree. Every node is a skill with a sho
 - **No pressure.** Unlimited attempts, no lives, no timers, no penalties.
 - **My code.** A side tab, available on every screen, with your own files and folders to practice in: HTML, CSS, JS and notes. Files in the same folder run together as one project in a live preview with a console. Organize them with drag and drop, rename, duplicate and move. In any challenge, **Copy to My code** saves your solution there. A whole folder can be copied or downloaded as one HTML file you can host anywhere.
 - **Test out.** If you already know a region, pass its exam to earn its beginner badges at once.
-- **Your progress stays yours.** Progress and My code files save automatically in your browser. Export them to a file (or the clipboard) and import them on another device.
+- **Your progress stays yours.** Progress and My code files save automatically in your browser. When Codetree runs inside Claude as an artifact, they also sync privately to the viewer's Claude account (`src/state/cloud.ts`), so any device picks up where you left off. Anywhere else, export to a file (or the clipboard) and import on another device.
 
 ## Run it locally
 

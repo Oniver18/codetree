@@ -80,7 +80,11 @@ export function ChallengeScreen(props: Props) {
   // Debounced draft save.
   useEffect(() => {
     const t = setTimeout(() => {
-      store.set((p) => ({ ...p, drafts: { ...p.drafts, [ch.id]: code } }));
+      store.set((p) =>
+        JSON.stringify(p.drafts[ch.id]) === JSON.stringify(code)
+          ? p
+          : { ...p, drafts: { ...p.drafts, [ch.id]: code }, draftAt: { ...p.draftAt, [ch.id]: Date.now() } },
+      );
     }, 500);
     return () => clearTimeout(t);
   }, [code, ch.id]);

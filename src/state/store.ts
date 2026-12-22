@@ -17,6 +17,8 @@ export interface Progress {
   attempts: Record<string, number>;
   hints: Record<string, number>;
   answers: Record<string, true>;
+  /** challenge id → when its draft last changed (for syncing between devices) */
+  draftAt: Record<string, number>;
 }
 
 const KEY = 'codetree.progress.v1';
@@ -31,6 +33,7 @@ export const emptyProgress = (): Progress => ({
   attempts: {},
   hints: {},
   answers: {},
+  draftAt: {},
 });
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -44,6 +47,7 @@ export function normalize(raw: unknown): Progress {
   p.testOuts = num(raw.testOuts);
   p.attempts = num(raw.attempts);
   p.hints = num(raw.hints);
+  p.draftAt = num(raw.draftAt);
   if (isObj(raw.drafts))
     for (const [id, d] of Object.entries(raw.drafts))
       if (isObj(d)) p.drafts[id] = Object.fromEntries(Object.entries(d).filter(([k, v]) => ['html', 'css', 'js'].includes(k) && typeof v === 'string'));

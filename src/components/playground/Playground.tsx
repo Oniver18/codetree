@@ -15,6 +15,7 @@ import {
 } from '../../state/playground';
 import { Preview } from '../challenge/Preview';
 import { Markdown } from '../ui/Markdown';
+import { AccountChip } from '../ui/AccountChip';
 
 const LANG: Record<PgKind, string> = { html: 'html', css: 'css', js: 'javascript', note: 'markdown' };
 const KIND_ICON: Record<PgKind, { icon: typeof Code; color: string }> = {
@@ -190,7 +191,13 @@ export default function Playground({ onClose }: { onClose: () => void }) {
           </button>
           <FolderCode size={20} color="var(--orange)" />
           <h2>My code</h2>
-          <span className="pg-saved">{saved ? <><Check size={13} /> Saved</> : 'Saves automatically in this browser'}</span>
+          {saved ? (
+            <span className="pg-saved">
+              <Check size={13} /> Saved
+            </span>
+          ) : (
+            <AccountChip compact />
+          )}
           <div className="spacer" />
           <button className="icon-btn btn-ghost" onClick={onClose} aria-label="Close My code">
             <X size={18} />

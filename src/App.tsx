@@ -12,6 +12,8 @@ import { Celebration, type CelebrationData } from './components/badges/Celebrati
 import { BadgeCase } from './components/badges/BadgeCase';
 import { SettingsDialog } from './components/ui/SettingsDialog';
 import { Modal } from './components/ui/Modal';
+import { AccountChip } from './components/ui/AccountChip';
+import { startCloud } from './state/cloud';
 
 // Lessons and challenges pull in the code editor, so they load on demand.
 const LessonScreen = lazy(() => import('./components/challenge/LessonScreen').then((m) => ({ default: m.LessonScreen })));
@@ -72,6 +74,10 @@ export function App() {
   const [soon, setSoon] = useState<Region | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [pgOpen, setPgOpen] = useState(false);
+
+  useEffect(() => {
+    startCloud();
+  }, []);
 
   // Challenges ask to open "My code" after copying a solution into it.
   useEffect(() => {
@@ -246,6 +252,7 @@ export function App() {
               )}
             </div>
             <div className="spacer" />
+            <AccountChip onClick={() => setSettingsOpen(true)} />
             <button className="trophy-btn" onClick={() => setCaseOpen(true)} aria-label={`${earned} of ${totalBadges} badges. Open badge collection`}>
               <Trophy size={18} />
               <span>
